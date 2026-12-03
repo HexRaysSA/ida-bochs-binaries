@@ -36,14 +36,19 @@ def _ensure_executable(path):
 
 
 def _setup_bxshare():
+    """ Do not override BXSHARE, it can be locally set to different paths """
+    if "BXSHARE" in os.environ:
+        logger.debug("BXSHARE already set, not overriding: %s", os.environ["BXSHARE"])
+        return True
+
     subdir = _get_platform_subdir()
     if not subdir:
-        logger.warning("unsupported platform for bochs binaries: %s", sys.platform)
+        logger.info("no bundled bochs binaries for this platform, using the local bochs: %s", sys.platform)
         return False
 
     bochs_dir = os.path.join(PLUGIN_DIR, "bochs", subdir)
     if not os.path.isdir(bochs_dir):
-        logger.warning("bochs binaries not found: %s", bochs_dir)
+        logger.info("bundled bochs binaries not found, using the local bochs: %s", bochs_dir)
         return False
 
     if sys.platform == "win32":
@@ -60,10 +65,6 @@ def _setup_bxshare():
     if not os.path.isdir(bxshare):
         logger.warning("BXSHARE directory not found: %s", bxshare)
         return False
-
-    if "BXSHARE" in os.environ:
-        logger.debug("BXSHARE already set, not overriding: %s", os.environ["BXSHARE"])
-        return True
 
     os.environ["BXSHARE"] = bxshare
     logger.debug("BXSHARE=%s", bxshare)
@@ -100,6 +101,11 @@ def _setup_idabxpathmap():
     return True
 
 
+def _database_is_open():
+    import ida_nalt
+    return bool(ida_nalt.get_root_filename())
+
+
 def _on_open_idb(nw_code, is_old_database):
     _setup_idabxpathmap()
 
@@ -120,10 +126,12 @@ class bochs_binaries_plugin_t(ida_idaapi.plugin_t):
     help = ""
 
     def init(self):
-        if not _setup_bxshare():
-            return ida_idaapi.PLUGIN_SKIP
+        _setup_bxshare()
 
         ida_idaapi.notify_when(ida_idaapi.NW_OPENIDB, _on_open_idb)
+        if _database_is_open():
+            # idalib opens the database before plugins load
+            _setup_idabxpathmap()
 
         logger.info("bochs binaries plugin loaded")
         return bochs_binaries_plugmod_t()
