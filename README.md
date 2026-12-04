@@ -8,7 +8,7 @@ Version 2.x bundles Bochs 3.1 and supports IDA 9.5 and later. For IDA 9.0 to 9.4
 
 IDA locates Bochs through two independent mechanisms: one for the Bochs executable, one for the PE-mode system DLLs.
 
-The Bochs executable (`bochsdbg.exe` on Windows, `bochs` on Unix) is found by `get_bochs_path()`:
+The Bochs executable (`bochs` on Unix; on Windows, `bochsdbg.exe` for IDA 9.5 and `bochs.exe` for later versions) is found by `get_bochs_path()`:
 
 1. `BXSHARE` environment variable -- if set and pointing to a valid directory, derives the bochs binary location from it
 2. Windows Registry (`HKLM\SOFTWARE\Bochs*`), picking the highest installed version
@@ -23,7 +23,7 @@ IDA also ships `bochsys.dll` / `bochsys32.dll` in `$IDADIR/plugins/bochs/`. Thes
 
 The plugin runs as a `PLUGIN_FIX` plugin, so its `init()` is called early -- before any database is open and before the Bochs debugger plugin is loaded. It sets two environment variables:
 
-**`BXSHARE`** points IDA at the bundled Bochs binary and BIOS ROMs. On Unix, this is set to the `share/bochs/` subdirectory. Bochs convention is that `get_bochs_path()` navigates from `$BXSHARE/../../bin/` to find the executable. On Windows, this is the flat directory containing `bochsdbg.exe` alongside the ROM files. If `BXSHARE` is already set by the user, the plugin does not override it. Set at plugin init time.
+**`BXSHARE`** points IDA at the bundled Bochs binary and BIOS ROMs. On Unix, this is set to the `share/bochs/` subdirectory. Bochs convention is that `get_bochs_path()` navigates from `$BXSHARE/../../bin/` to find the executable. On Windows, this is the flat directory that contains the executable as both `bochs.exe` and `bochsdbg.exe`, alongside the ROM files. If `BXSHARE` is already set by the user, the plugin does not override it. Set at plugin init time.
 
 **`IDABXPATHMAP`** (non-Windows only) maps a host directory of stub DLLs to the guest path `c:\windows\system32\`. This lets the PE-mode loader find Windows system DLLs on Linux and macOS. On Windows, `SearchPath` finds real system DLLs automatically, so this variable is not needed. Set via a `NW_OPENIDB` callback after the database is opened, so the plugin can select the correct stub directory (PE32 or PE32+) based on the loaded file's bitness. IDA's path map does not tolerate mixed-bitness entries: if both 32-bit and 64-bit stubs are mapped, the PE loader encounters the wrong-bitness DLL and fails.
 
@@ -55,10 +55,12 @@ ida-bochs-binaries/
 │   │       ├── BIOS-bochs-latest
 │   │       └── VGABIOS-lgpl-latest.bin
 │   ├── windows-x86_64/
+│   │   ├── bochs.exe
 │   │   ├── bochsdbg.exe
 │   │   ├── BIOS-bochs-latest
 │   │   └── VGABIOS-lgpl-latest.bin
 │   ├── windows-aarch64/
+│   │   ├── bochs.exe
 │   │   ├── bochsdbg.exe
 │   │   ├── BIOS-bochs-latest
 │   │   └── VGABIOS-lgpl-latest.bin
