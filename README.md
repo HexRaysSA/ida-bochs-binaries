@@ -8,7 +8,7 @@ Version 2.x bundles Bochs 3.1 and supports IDA 9.5 and later. For IDA 9.0 to 9.4
 
 IDA locates Bochs through two independent mechanisms: one for the Bochs executable, one for the PE-mode system DLLs.
 
-The Bochs executable (`bochsdbg.exe` on Windows for IDA 9.5, `bochs.exe` on Windows for later IDA versions, `bochs` on Unix) is found by `get_bochs_path()`:
+The Bochs executable (`bochs` on Unix; on Windows, `bochsdbg.exe` for IDA 9.5 and `bochs.exe` for later versions) is found by `get_bochs_path()`:
 
 1. `BXSHARE` environment variable -- if set and pointing to a valid directory, derives the bochs binary location from it
 2. Windows Registry (`HKLM\SOFTWARE\Bochs*`), picking the highest installed version

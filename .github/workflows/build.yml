@@ -172,7 +172,7 @@ jobs:
         run: |
           mkdir -p "artifacts"
           # IDA 9.5 looks for "bochsdbg.exe", later versions look for "bochs.exe"
-          cp "bochs-install/bin/bochs.exe" "artifacts/bochs.exe"
+          cp "bochs-install/bin/bochs.exe" "artifacts/"
           cp "bochs-install/bin/bochs.exe" "artifacts/bochsdbg.exe"
           cp "bochs-install/share/bochs/BIOS-bochs-latest" "artifacts/"
           cp "bochs-install/share/bochs/VGABIOS-lgpl-latest.bin" "artifacts/"
